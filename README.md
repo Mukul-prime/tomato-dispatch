@@ -56,3 +56,7 @@ Run `npm run demo` and open http://localhost:3100. This starts an evaluation ser
 
 Use the primary button for each role in sequence. The map is schematic. Simulated rider coordinates advance over a minute after pickup. Status and ETA come from the tracking stream. Run one demo at a time on a fresh database because dispatch considers every online rider. Multiple sessions can receive each other's offers. The payment helper is restricted to evaluation mode and signs a mock payment for the customer's own order.
 
+
+## Temporary evaluation hosting
+
+[Deploy the Render blueprint](https://dashboard.render.com/blueprint/new?repo=https://github.com/Mukul-prime/tomato-dispatch). This free configuration uses temporary local storage and can lose orders on restart or redeploy. Use a persistent volume for a durable deployment. Keep the evaluation service isolated from production. Verify /health and /docs/ before running the [external load test](WALKTHROUGH.md).
