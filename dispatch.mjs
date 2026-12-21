@@ -1,0 +1,71 @@
+import { randomUUID } from "node:crypto";
+import { actor, all, km, order, run, OFFLINE_MS } from "./store.mjs";
+
+const RADIUS_KM = 5;
+const OFFER_MS = 30_000;
+const RETRY_MS = 1_000;
+
+function nearestRider(orderId, pickup, now) {
+  // The index filters a box. Check the actual distance before making an offer.
+  const latitudeSpan = RADIUS_KM / 110;
+  const longitudeSpan = latitudeSpan / Math.cos((pickup.lat * Math.PI) / 180);
+
+  // A pending offer reserves a slot until the rider accepts or it expires.
+  const candidates = all(
+    `SELECT a.* FROM geo g JOIN actors a ON a.id = g.id
+     WHERE g.n >= ? AND g.s <= ? AND g.e >= ? AND g.w <= ?
+       AND a.seen > ?
+       AND NOT EXISTS (
+         SELECT 1 FROM offers
+         WHERE order_id = ? AND rider_id = a.id AND expires > ?
+       )
+       AND a.capacity > (
+         SELECT count(*) FROM orders
+         WHERE rider_id = a.id AND status IN ('READY', 'PICKED_UP')
+       ) + (
+         SELECT count(*) FROM offers WHERE rider_id = a.id AND expires > ?
+       )`,
+    pickup.lat - latitudeSpan,
+    pickup.lat + latitudeSpan,
+    pickup.lng - longitudeSpan,
+    pickup.lng + longitudeSpan,
+    now - OFFLINE_MS,
+    orderId,
+    now - OFFER_MS, // Give the next rider a turn after a timeout.
+    now,
+  );
+
+  let nearest = null;
+  let shortest = RADIUS_KM;
+  for (const rider of candidates) {
+    const distance = km(rider, pickup);
+    if (distance <= shortest) {
+      nearest = rider;
+      shortest = distance;
+    }
+  }
+  return nearest;
+}
+
+// The worker runs this batch in one write transaction.
+export function dispatch() {
+  const now = Date.now();
+  const jobs = all(
+    "SELECT order_id FROM queue WHERE due <= ? ORDER BY due LIMIT 50",
+    now,
+  );
+
+  for (const { order_id: orderId } of jobs) {
+    const pickup = actor(order(orderId).restaurant_id);
+    const rider = nearestRider(orderId, pickup, now);
+    const due = now + (rider ? OFFER_MS : RETRY_MS);
+
+    if (rider) {
+      run(
+        "INSERT INTO offers (offer_id, order_id, rider_id, expires) VALUES (?, ?, ?, ?)",
+        randomUUID(), orderId, rider.id, due,
+      );
+    }
+    run("UPDATE queue SET due = ? WHERE order_id = ?", due, orderId);
+  }
+}

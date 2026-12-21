@@ -1,5 +1,6 @@
 import { DatabaseSync } from "node:sqlite";
-import { randomUUID } from "node:crypto";
+
+export const OFFLINE_MS = 60_000;
 export const db = new DatabaseSync(process.env.DB || "tomato.db");
 db.exec(`
 pragma busy_timeout=5000;
@@ -63,45 +64,7 @@ export const load = (id) =>
     "select count(*) n from orders where rider_id=? and status in ('READY','PICKED_UP')",
     id,
   ).n;
-export function dispatch() {
-  const now = Date.now();
-  for (const { order_id: id } of all(
-    "select * from queue where due<=? order by due limit 50",
-    now,
-  )) {
-    const o = order(id),
-      p = actor(o.restaurant_id);
-    const dx = 5 / (110 * Math.cos((p.lat * Math.PI) / 180));
-    const candidates = all(
-      `select a.* from geo g join actors a on a.id=g.id
-   where n>=? and s<=? and e>=? and w<=? and seen>?
-   and not exists(select 1 from offers where order_id=? and rider_id=a.id and expires>?)
-   and capacity>(select count(*) from orders where rider_id=a.id and status in ('READY','PICKED_UP'))+
-   (select count(*) from offers where rider_id=a.id and expires>?)`,
-      p.lat - 0.046,
-      p.lat + 0.046,
-      p.lng - dx,
-      p.lng + dx,
-      now - 60000,
-      id,
-      now - 30000,
-      now,
-    );
-    let best,
-      d = 5;
-    for (const a of candidates) {
-      const dist = km(a, p);
-      if (dist <= d) {
-        best = a;
-        d = dist;
-      }
-    }
-    const due = now + (best ? 30000 : 1000);
-    if (best)
-      run("insert into offers values(?,?,?,?)", randomUUID(), id, best.id, due);
-    run("update queue set due=? where order_id=?", due, id);
-  }
-}
+
 export function snapshot(o) {
   const { ikey, hash, ...data } = o;
   const a = o.rider_id && actor(o.rider_id),
@@ -118,7 +81,7 @@ export function snapshot(o) {
       lat: a.lat,
       lng: a.lng,
       seen: a.seen,
-      online: a.seen > Date.now() - 60000,
+      online: a.seen > Date.now() - OFFLINE_MS,
     },
     eta_minutes:
       prep === undefined ? 0 : Math.max(1, Math.ceil(distance * 3 + prep)),

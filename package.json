@@ -1,4 +1,6 @@
 {
+  "name": "tomato-dispatch",
+  "private": true,
   "dependencies": {
     "express": "^5.3.0",
     "jsonwebtoken": "^9.0.3",
@@ -7,7 +9,7 @@
   },
   "scripts": {
     "start": "node server.mjs",
-    "test": "node simulate.mjs 12",
+    "test": "node --test dispatch.test.mjs && node simulate.mjs 12",
     "simulate": "node simulate.mjs"
   }
 }

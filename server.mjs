@@ -1,3 +1,4 @@
+import { dispatch } from "./dispatch.mjs";
 import { ask } from "./support.mjs";
 import express from "express";
 import jwt from "jsonwebtoken";
@@ -19,7 +20,7 @@ import {
   ping,
   load,
   snapshot,
-  dispatch,
+  OFFLINE_MS,
 } from "./store.mjs";
 const app = express(),
   env = process.env;
@@ -328,7 +329,7 @@ route("post", rider + "offers/:offerId/accept", "rider", null, (_, u, p) => {
     );
   const now = Date.now();
   check(
-    f && f.expires > now && a.seen > now - 60000 && load(a.id) < a.capacity,
+    f && f.expires > now && a.seen > now - OFFLINE_MS && load(a.id) < a.capacity,
     409,
     "Expired or unavailable",
   );
