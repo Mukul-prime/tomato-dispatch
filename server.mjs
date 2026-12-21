@@ -1,6 +1,7 @@
 import { fileURLToPath } from "node:url";
 import { dispatch } from "./dispatch.mjs";
-import { ask } from "./support.mjs";
+import { riderRoute } from "./routing.mjs";
+import { ask, delayMetrics } from "./support.mjs";
 import express from "express";
 import jwt from "jsonwebtoken";
 import swagger from "swagger-ui-express";
@@ -309,6 +310,11 @@ route(
   "X-Signature",
 );
 const rider = "riders/:riderId/";
+route("get", rider + "route", "rider", null, (_, user, params) => {
+  const driver = actor(params.riderId);
+  check(driver?.role === "rider", 404, "Unknown rider");
+  return riderRoute(driver);
+});
 route("post", rider + "location", "rider", point, (b, u, p) => {
   check(actor(p.riderId)?.role === "rider", 404, "Unknown rider");
   ping(Number(p.riderId), b);
@@ -404,6 +410,7 @@ route("get", "ops/delays", "admin", null, () => ({
   ).map((o) => ({
     order_id: o.id,
     stage: classify(snapshot(o)),
+    ...delayMetrics(snapshot(o)),
     seconds_in_stage: Math.floor((Date.now() - o.updated) / 1000),
   })),
 }));
@@ -432,6 +439,7 @@ route(
     return { event, signature: "t=" + time + ",v1=" + signature };
   },
 );
+app.get("/health", (_, res) => res.json({ ok: !!one("select 1") }));
 app.get("/openapi.json", (r, s) => s.json(spec));
 app.use("/docs", swagger.serve, swagger.setup(spec));
 app.use(() => check(false, 404, "Unknown route"));

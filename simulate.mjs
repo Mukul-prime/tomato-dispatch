@@ -2,14 +2,22 @@ import assert from "node:assert/strict";
 import { createHmac } from "node:crypto";
 import { setTimeout as wait } from "node:timers/promises";
 const n = Number(process.argv[2] || 200);
-Object.assign(process.env, {
-  PORT: "0",
-  DB: ":memory:",
-  ENABLE_EVAL: "true",
-  WEBHOOK_SECRET: "test",
-});
-const { server } = await import("./server.mjs");
-const root = "http://127.0.0.1:" + server.address().port + "/api/";
+const start = Date.now();
+const remote = process.env.LOAD_URL;
+const secret = remote ? process.env.WEBHOOK_SECRET : "test";
+assert(secret, "Set WEBHOOK_SECRET for a dedicated evaluation instance");
+if (!remote)
+  Object.assign(process.env, {
+    PORT: "0",
+    DB: ":memory:",
+    ENABLE_EVAL: "true",
+    WEBHOOK_SECRET: "test",
+  });
+const server = remote ? null : (await import("./server.mjs")).server;
+const root = (remote || "http://127.0.0.1:" + server.address().port) + "/api/";
+const durations = [];
+let pairs = 0;
+let peak = 0;
 const pending = [];
 let active = 0;
 async function api(...args) {
@@ -23,6 +31,7 @@ async function api(...args) {
   }
 }
 async function request(path, user, b, headers = {}, expected = 200) {
+  const begin = performance.now();
   const res = await fetch(root + path, {
     method: b ? "POST" : "GET",
     headers: {
@@ -33,6 +42,7 @@ async function request(path, user, b, headers = {}, expected = 200) {
     body: JSON.stringify(b),
   });
   const data = await res.json();
+  durations.push(performance.now() - begin);
   if (expected === 0) return res.status;
   assert.equal(
     res.status,
@@ -98,7 +108,7 @@ async function create(i) {
       "t=" +
       t +
       ",v1=" +
-      createHmac("sha256", "test")
+      createHmac("sha256", secret)
         .update(t + "." + JSON.stringify(b))
         .digest("hex"),
   };
@@ -133,6 +143,12 @@ while (assigned.size < n) {
           assigned.add(id);
           loads.set(a.id, (loads.get(a.id) || 0) + 1);
           assert(loads.get(a.id) <= 2);
+          peak = Math.max(peak, loads.get(a.id));
+          if (loads.get(a.id) === 2) {
+            const plan = await api("riders/" + a.id + "/route", a);
+            if (plan.routes.some((route) => route.order_ids.length === 2))
+              pairs++;
+          }
           if (assigned.size === 1) {
             const stream = await fetch(root + "orders/" + id + "/track", {
               headers: { Authorization: "Bearer " + c.token },
@@ -158,5 +174,13 @@ while (assigned.size < n) {
 }
 clearInterval(timer);
 await moving;
-server.close();
+server?.close();
+durations.sort((a, b) => a - b);
+console.log({
+  elapsedMs: Date.now() - start,
+  requests: durations.length,
+  p95Ms: Math.round(durations[Math.floor(durations.length * 0.95)]),
+  peak,
+  pairs,
+});
 console.log("Delivered", assigned.size, "orders with duplicate accept races");

@@ -2,6 +2,8 @@
 
 Node 24.19+, Express 5, Zod, JWT and SQLite with R-tree. One process runs HTTP, SSE and a timer-driven durable queue consumer.
 
+See the [walkthrough, batching rules and benchmark](WALKTHROUGH.md). Run npm run demo for the responsive UI or npm run benchmark for a 300-order disk test.
+
 ## PowerShell quick start
 
 ```powershell
@@ -28,7 +30,7 @@ Visit http://localhost:3000/docs or /openapi.json. Without JWT_SECRET a random s
 
 The restaurant request writes READY and a queue entry in the same transaction. If the process stops after that commit, the worker can still pick up the order on restart.
 
-Every 150 ms, [the worker](dispatch.mjs) checks up to 50 due orders. It looks around the restaurant, filters out stale pings and full riders, then measures the distance to each candidate within 5 km. [The location store](store.mjs) keeps one point per rider. Each ping replaces that point.
+Every 150 ms, [the worker](dispatch.mjs) checks up to 100 due orders. It looks around the restaurant, filters out stale pings and full riders, then measures the distance to each candidate within 5 km. [The location store](store.mjs) keeps one point per rider. Each ping replaces that point.
 
 ### What if two orders need the same rider?
 
@@ -36,7 +38,7 @@ Suppose a rider has one slot left. The first offer reserves that slot for 30 sec
 
 ### What if acceptance arrives at second 30?
 
-The API returns 409. It checks the expiry itself, even if the worker hasn't issued the next offer yet. The previous rider sits out the next 30 seconds. If nobody is available, the worker retries every second.
+The API returns 409. It checks the expiry itself, even if the worker hasn't issued the next offer yet. The previous rider sits out the next 30 seconds. If nobody is available, the worker retries every second, or every 500 ms when more than 50 jobs are due.
 
 ### What does the ETA include?
 
@@ -53,3 +55,4 @@ Build with docker build -t tomato . and deploy one container with a writable per
 Run `npm run demo` and open http://localhost:3100. This starts an evaluation server with a separate demo.db and the test webhook secret. Keep it on a trusted development machine. The browser stores demo tokens locally. Reset the session after a server restart if the signing key changed.
 
 Use the primary button for each role in sequence. The map is schematic. Simulated rider coordinates advance over a minute after pickup. Status and ETA come from the tracking stream. Run one demo at a time on a fresh database because dispatch considers every online rider. Multiple sessions can receive each other's offers. The payment helper is restricted to evaluation mode and signs a mock payment for the customer's own order.
+

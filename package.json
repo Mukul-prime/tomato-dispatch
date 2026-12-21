@@ -9,8 +9,9 @@
   },
   "scripts": {
     "start": "node server.mjs",
-    "test": "node --test dispatch.test.mjs && node simulate.mjs 12",
+    "test": "node --test dispatch.test.mjs workflow.test.mjs && node simulate.mjs 12",
     "simulate": "node simulate.mjs",
-    "demo": "node demo.mjs"
+    "demo": "node demo.mjs",
+    "benchmark": "node benchmark.mjs"
   }
 }

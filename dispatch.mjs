@@ -51,19 +51,23 @@ function nearestRider(orderId, pickup, now) {
 export function dispatch() {
   const now = Date.now();
   const jobs = all(
-    "SELECT order_id FROM queue WHERE due <= ? ORDER BY due LIMIT 50",
+    "SELECT order_id FROM queue WHERE due <= ? ORDER BY due LIMIT 100",
     now,
   );
 
+  const surge = jobs.length > 50;
   for (const { order_id: orderId } of jobs) {
     const pickup = actor(order(orderId).restaurant_id);
     const rider = nearestRider(orderId, pickup, now);
-    const due = now + (rider ? OFFER_MS : RETRY_MS);
+    const due = now + (rider ? OFFER_MS : surge ? RETRY_MS / 2 : RETRY_MS);
 
     if (rider) {
       run(
         "INSERT INTO offers (offer_id, order_id, rider_id, expires) VALUES (?, ?, ?, ?)",
-        randomUUID(), orderId, rider.id, due,
+        randomUUID(),
+        orderId,
+        rider.id,
+        due,
       );
     }
     run("UPDATE queue SET due = ? WHERE order_id = ?", due, orderId);

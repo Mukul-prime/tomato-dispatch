@@ -20,6 +20,29 @@ const examples = {
     "order kaha hai",
   ],
 };
+export function delayMetrics(order, now = Date.now()) {
+  const limits = { PLACED: 5, ACCEPTED: 20, READY: 5, PICKED_UP: 30 };
+  const minutes = Math.max(0, Math.floor((now - order.updated) / 60000));
+  const threshold = limits[order.status] ?? null;
+  return {
+    stage_minutes: minutes,
+    threshold_minutes: threshold,
+    over_threshold: threshold !== null && minutes >= threshold,
+  };
+}
+
+const explanations = {
+  awaiting_payment: "Payment hasn't been confirmed yet.",
+  awaiting_restaurant: "The restaurant hasn't accepted the order yet.",
+  food_preparation:
+    "The restaurant has accepted the order but hasn't marked it ready.",
+  awaiting_rider: "The food is ready and dispatch is looking for a rider.",
+  awaiting_pickup: "A rider is assigned. Pickup hasn't been confirmed.",
+  rider_offline: "The rider hasn't sent a location in the last minute.",
+  in_transit: "The rider has picked up your order.",
+  closed: "This order is closed.",
+};
+
 export function ask(question, tools) {
   const q = words(question);
   let intent = "track",
@@ -37,11 +60,16 @@ export function ask(question, tools) {
   }
   const o = tools.getOrder();
   const reason = tools.classify(o);
+  const metrics = delayMetrics(o);
   const delay =
-    intent === "delay"
-      ? "Current stage: " +
-        reason.replaceAll("_", " ") +
-        ". Exact cause unknown. "
+    intent === "delay" && reason !== "closed"
+      ? "This stage has lasted " +
+        metrics.stage_minutes +
+        " min. " +
+        (metrics.over_threshold
+          ? "It has reached the review threshold. "
+          : "") +
+        "No further cause is confirmed. "
       : "";
   const position = o.location
     ? "Last rider position " + o.location.lat + ", " + o.location.lng + ". "
@@ -51,10 +79,13 @@ export function ask(question, tools) {
       "Order " +
       o.status +
       ". " +
+      explanations[reason] +
+      " " +
       delay +
       position +
       (o.eta_minutes ? "ETA " + o.eta_minutes + " min." : ""),
     delay_reason: reason,
+    ...metrics,
     order: o,
   };
 }
