@@ -21,7 +21,7 @@ let peak = 0;
 const pending = [];
 let active = 0;
 async function api(...args) {
-  if (active >= 24) await new Promise((resolve) => pending.push(resolve));
+  if (active >= (remote ? 48 : 24)) await new Promise((resolve) => pending.push(resolve));
   else active++;
   try {
     return await request(...args);
@@ -51,7 +51,7 @@ async function request(path, user, b, headers = {}, expected = 200) {
   );
   return data;
 }
-const near = { lat: 28.61, lng: 77.21 };
+const near = { lat: Number(process.env.LOAD_LAT || 28.61), lng: 77.21 };
 const {
   riders,
   restaurants: [r],
@@ -118,11 +118,13 @@ async function create(i) {
   await status(id, r, "ACCEPTED");
   await status(id, r, "READY");
 }
-for (let i = 0; i < n; i += 30)
-  await Promise.all(jobs.slice(i, i + 30).map(create));
+const producing = (async () => {
+  for (let i = 0; i < n; i += 60)
+    await Promise.all(jobs.slice(i, i + 60).map(create));
+})();
 const assigned = new Set(),
   loads = new Map();
-const deadline = Date.now() + 90000;
+const deadline = Date.now() + 120000;
 while (assigned.size < n) {
   assert(Date.now() < deadline, "Dispatch stalled at " + assigned.size);
   await wait(300);
@@ -152,7 +154,7 @@ while (assigned.size < n) {
           if (assigned.size === 1) {
             const stream = await fetch(root + "orders/" + id + "/track", {
               headers: { Authorization: "Bearer " + c.token },
-              signal: AbortSignal.timeout(5000),
+              signal: AbortSignal.timeout(25000),
             });
             const reader = stream.body.getReader();
             const event = async () =>
@@ -172,6 +174,7 @@ while (assigned.size < n) {
     }),
   );
 }
+await producing;
 clearInterval(timer);
 await moving;
 server?.close();

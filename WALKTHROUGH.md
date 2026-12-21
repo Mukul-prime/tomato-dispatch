@@ -52,3 +52,9 @@ Remove-Item Env:LOAD_URL
 ```
 
 Record the actual host, commit and output separately. Restart the service and confirm the last order remains accessible using its original customer token. Keep JWT_SECRET stable across deployments.
+
+## Public evaluation run
+
+On 21 December 2026 the Render service at https://tomato-dispatch.onrender.com (server bc60d95) delivered 300 orders with 100 moving riders in 33.098 seconds. Peak observed load was 2, 37 route responses contained paired drops, and p95 for 3,846 JSON requests was 585 ms. Each offer race returned one success and one conflict. This measures a single burst with immediate simulated deliveries.
+
+The first attempt waited for all orders before polling and saw two conflicts on one offer. The revised remote client polls while producing orders and uses up to 48 requests in flight. The rerun used LOAD_LAT=28.45 to separate it from the previous run. The server and expiry rules were unchanged.

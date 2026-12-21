@@ -1,5 +1,7 @@
 # Tomato delivery API
 
+[Live demo](https://tomato-dispatch.onrender.com/) · [Swagger](https://tomato-dispatch.onrender.com/docs/) · [Health](https://tomato-dispatch.onrender.com/health)
+
 Node 24.19+, Express 5, Zod, JWT and SQLite with R-tree. One process runs HTTP, SSE and a timer-driven durable queue consumer.
 
 See the [walkthrough, batching rules and benchmark](WALKTHROUGH.md). Run npm run demo for the responsive UI or npm run benchmark for a 300-order disk test.
@@ -60,3 +62,4 @@ Use the primary button for each role in sequence. The map is schematic. Simulate
 ## Temporary evaluation hosting
 
 [Deploy the Render blueprint](https://dashboard.render.com/blueprint/new?repo=https://github.com/Mukul-prime/tomato-dispatch). This free configuration uses temporary local storage and can lose orders on restart or redeploy. Use a persistent volume for a durable deployment. Keep the evaluation service isolated from production. Verify /health and /docs/ before running the [external load test](WALKTHROUGH.md).
+
