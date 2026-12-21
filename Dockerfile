@@ -3,6 +3,7 @@ WORKDIR /app
 COPY package*.json ./
 RUN npm ci --omit=dev
 COPY *.mjs ./
+COPY public ./public
 RUN mkdir /data && chown node /data
 ENV DB=/data/tomato.db
 USER node

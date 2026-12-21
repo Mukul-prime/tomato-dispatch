@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Tomato · Delivery desk</title>
+  <link rel="stylesheet" href="style.css" />
+  <header>
+    <nav>
+      <strong>tomato</strong><span>Delivery desk</span
+      ><a href="/docs/">API docs ↗</a>
+    </nav>
+  </header>
+  <main>
+    <div class="heading">
+      <h1>Delivery simulator</h1>
+      <small>New Delhi · Demo</small>
+    </div>
+    <div class="layout">
+      <section>
+        <div class="row">
+          <b id="ref">New order</b><small id="state">Draft</small>
+        </div>
+        <div class="meal">
+          <div class="pizza" aria-hidden="true"></div>
+          <div>
+            <b>Margherita pizza</b>
+            <p>Crust & Co. · Regular</p>
+          </div>
+        </div>
+        <div class="row">
+          <div class="qty">
+            <button id="minus" aria-label="Remove one">−</button
+            ><b id="qty">1</b><button id="plus" aria-label="Add one">+</button>
+          </div>
+          <b id="price">₹349</b>
+        </div>
+        <hr />
+        <div class="address">
+          <i>●</i>
+          <div><label>Pickup</label>Crust & Co., CP</div>
+        </div>
+        <div class="address">
+          <i>◆</i>
+          <div><label>Drop-off</label>India Gate, New Delhi</div>
+        </div>
+        <hr />
+        <div class="row"><span>Total</span><b id="total">₹349</b></div>
+        <p id="role">Customer · Mock checkout</p>
+        <button id="action">Place order →</button>
+        <button id="cancel" hidden>Cancel order</button>
+        <div role="alert" id="error"></div>
+      </section>
+      <section class="tracking">
+        <div class="row">
+          <b>Route overview</b><small id="eta">Preview</small>
+        </div>
+        <div class="map">
+          <svg
+            viewBox="0 0 600 350"
+            role="img"
+            aria-label="Illustrated delivery route from Connaught Place to India Gate"
+          >
+            <defs>
+              <pattern
+                id="blocks"
+                width="110"
+                height="78"
+                patternUnits="userSpaceOnUse"
+                patternTransform="rotate(-23)"
+              >
+                <rect width="110" height="78" fill="#fffefa" />
+                <path
+                  fill="#e5e5dd"
+                  d="M3 3h48v29H3zM56 3h50v29H56zM3 37h103v37H3z"
+                />
+                <path
+                  stroke="#eeeee7"
+                  stroke-width="4"
+                  d="M16 3v29M72 37v37M3 56h103"
+                />
+              </pattern>
+            </defs>
+            <rect width="600" height="350" fill="url(#blocks)" />
+            <path
+              fill="#b8dab6"
+              d="M0 203l100-43 45 95-145 63zM372 0h124l-17 70-80 28zM303 259l138-60 50 105-107 46h-45z"
+            />
+            <path
+              stroke="#aed9eb"
+              stroke-width="39"
+              fill="none"
+              d="M585 -20Q500 110 568 184T565 380"
+            />
+            <g fill="none" stroke="white" stroke-width="10">
+              <path
+                d="M0 15L600 224M0 337L600 83M60 0L227 350M268 0L435 350M0 98L600 312M158 0L325 350"
+              />
+              <circle cx="116" cy="117" r="64" />
+              <circle cx="116" cy="117" r="38" />
+              <circle cx="414" cy="267" r="37" />
+            </g>
+            <g fill="#68776a" font-size="14" text-anchor="middle">
+              <text x="60" y="237">Shivaji Park</text>
+              <text x="311" y="56">Mandi House</text>
+              <text x="230" y="307">Janpath</text>
+              <text x="467" y="155">Tilak Marg</text>
+            </g>
+            <path
+              id="route"
+              d="M116 117L193 144L228 217L325 176L361 249L414 267"
+              fill="none"
+              stroke="#ff5036"
+              stroke-width="7"
+              stroke-linejoin="round"
+            />
+            <g stroke="white" stroke-width="5">
+              <circle cx="116" cy="117" r="12" fill="#f04432" />
+              <circle cx="414" cy="267" r="12" fill="#202521" />
+            </g>
+            <g fill="#222823">
+              <rect x="59" y="59" width="114" height="35" rx="10" />
+              <rect x="360" y="291" width="108" height="35" rx="10" />
+            </g>
+            <g text-anchor="middle" font-size="16" fill="white">
+              <text x="116" y="82">Crust &amp; Co.</text>
+              <text x="414" y="314">India Gate</text>
+            </g>
+            <g id="bike" visibility="hidden">
+              <circle r="20" fill="white" stroke="#f04432" stroke-width="3" />
+              <text x="-13" y="8" font-size="22">🛵</text>
+            </g>
+          </svg>
+        </div>
+        <div id="steps">
+          <span>Placed</span><span>Accepted</span><span>Ready</span
+          ><span>Picked up</span><span>Delivered</span>
+        </div>
+        <div class="row foot">
+          <span id="note">Illustrative route · Simulated GPS</span
+          ><button id="help" disabled>Ask support</button>
+        </div>
+        <div id="support" hidden>
+          <button id="where">Where is my order?</button>
+          <button id="why">Why is it late?</button>
+          <p id="answer"></p>
+        </div>
+      </section>
+    </div>
+    <button id="reset">Reset demo session</button>
+  </main>
+  <script type="module" src="app.js"></script>
+</html>

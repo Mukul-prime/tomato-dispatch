@@ -10,6 +10,7 @@
   "scripts": {
     "start": "node server.mjs",
     "test": "node --test dispatch.test.mjs && node simulate.mjs 12",
-    "simulate": "node simulate.mjs"
+    "simulate": "node simulate.mjs",
+    "demo": "node demo.mjs"
   }
 }

@@ -1,0 +1,279 @@
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  background: #f7f7f4;
+  color: #232421;
+  font:
+    16px "Segoe UI",
+    sans-serif;
+}
+header {
+  background: white;
+  border-bottom: 1px solid #e5e5df;
+}
+nav,
+main {
+  width: min(1140px, 93%);
+  margin: auto;
+}
+nav,
+.heading,
+.row,
+.meal,
+.qty,
+.address,
+#steps {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+nav {
+  height: 76px;
+  font-weight: 600;
+}
+strong {
+  font: bold italic 35px Arial;
+  letter-spacing: -2px;
+  color: #ed392b;
+}
+nav span {
+  padding-left: 18px;
+  border-left: 1px solid #ddd;
+}
+a {
+  margin-left: auto;
+  text-decoration: none;
+  color: inherit;
+  font-size: 14px;
+}
+.heading,
+.row {
+  justify-content: space-between;
+}
+.heading {
+  margin: 38px 0 26px;
+}
+h1 {
+  margin: 0;
+  letter-spacing: -1.3px;
+  font-size: 34px;
+}
+small {
+  font-weight: 600;
+  background: #eeefeb;
+  padding: 7px 12px;
+  border-radius: 30px;
+  white-space: nowrap;
+}
+.layout {
+  display: grid;
+  grid-template-columns: 35% 1fr;
+  gap: 24px;
+  align-items: start;
+  margin-bottom: 40px;
+}
+section {
+  background: white;
+  border: 1px solid #e4e4de;
+  border-radius: 22px;
+  padding: 26px;
+  box-shadow: 0 5px 12px #1b241705;
+  min-width: 0;
+}
+.row b {
+  font-size: 19px;
+}
+.meal {
+  margin: 24px 0 18px;
+}
+.pizza {
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  background:
+    radial-gradient(ellipse at 25% 40%, #407535 5%, transparent 7%),
+    radial-gradient(circle at 66% 65%, #d63a12 12%, transparent 14%),
+    radial-gradient(circle at 35% 72%, #fff4c6 12%, transparent 14%),
+    radial-gradient(circle at 61% 29%, #fff4c6 15%, transparent 17%),
+    repeating-conic-gradient(#fbc668 0 43deg, #ce6724 44deg 45deg);
+  border: 6px solid #dc8935;
+  box-shadow:
+    inset 0 0 0 4px #e84918,
+    0 3px 8px #50220030;
+}
+p,
+label,
+.foot {
+  font-size: 14px;
+  color: #686b65;
+  margin: 5px 0;
+}
+.qty {
+  border: 1px solid #ddd;
+  border-radius: 12px;
+  gap: 6px;
+}
+button {
+  background: none;
+  border: 0;
+  color: #ca3021;
+  cursor: pointer;
+  font: 600 14px inherit;
+  font-family: inherit;
+  font-weight: 600;
+  padding: 10px;
+}
+button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+.qty button {
+  width: 40px;
+  font-size: 18px;
+}
+.qty b {
+  font-size: 15px;
+}
+hr {
+  border: 0;
+  border-top: 1px solid #eee;
+  margin: 20px 0;
+}
+.address {
+  margin: 16px 0;
+  font-weight: 600;
+}
+label {
+  display: block;
+  font-weight: 400;
+}
+i {
+  color: #ee4632;
+  font-style: normal;
+}
+.address + .address i {
+  color: #222;
+}
+#action {
+  background: #e93828;
+  color: white;
+  border-radius: 13px;
+  font-size: 16px;
+  width: 100%;
+  padding: 16px;
+}
+#role {
+  margin: 20px 0 10px;
+}
+#cancel {
+  width: 100%;
+}
+#error {
+  color: #bd2921;
+  font-size: 14px;
+}
+.map {
+  margin: 20px 0 28px;
+  overflow: hidden;
+  border-radius: 16px;
+}
+svg {
+  width: 100%;
+  display: block;
+}
+#steps {
+  gap: 0;
+  text-align: center;
+  font-size: 14px;
+  font-weight: 600;
+}
+#steps span {
+  flex: 1;
+  position: relative;
+  color: #70726e;
+}
+#steps span:before {
+  content: "";
+  display: block;
+  border-radius: 100%;
+  background: #dededa;
+  width: 13px;
+  height: 13px;
+  margin: 0 auto 9px;
+}
+#steps span + span:after {
+  content: "";
+  position: absolute;
+  top: 5px;
+  left: -50%;
+  width: 100%;
+  background: #dededa;
+  height: 3px;
+}
+#steps .done {
+  color: #cd3523;
+}
+#steps .done:before,
+#steps .done:after {
+  background: #ec4231;
+}
+.foot {
+  border-top: 1px solid #eee;
+  margin: 24px 0 0;
+  padding-top: 12px;
+}
+#help {
+  white-space: nowrap;
+}
+#eta {
+  background: #e6f6ec;
+  color: #206240;
+}
+@media (max-width: 850px) {
+  .layout {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+  main {
+    max-width: 580px;
+  }
+  section {
+    padding: 18px;
+  }
+  .heading {
+    margin: 22px 0;
+  }
+  h1 {
+    font-size: 25px;
+  }
+  nav span {
+    display: none;
+  }
+  nav {
+    height: 60px;
+  }
+  #steps,
+  .foot,
+  small {
+    font-size: 12px;
+  }
+  .map svg {
+    width: 115%;
+    margin-left: -7%;
+  }
+  .heading small {
+    white-space: normal;
+    text-align: center;
+  }
+  .meal {
+    margin: 15px 0;
+  }
+  hr {
+    margin: 12px 0;
+  }
+  .address {
+    margin: 9px 0;
+  }
+}

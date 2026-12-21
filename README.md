@@ -47,3 +47,9 @@ Before pickup, the trip runs from rider to restaurant to customer. After pickup,
 Run npm test for the offline and timeout test followed by a short integration run, npm run simulate for 200 orders or node simulate.mjs 300. These launch an isolated in-memory HTTP server with 100 riders, five-second movement, 24 concurrent client requests, duplicate accepts, payment replay, authorization, tracking and capacity assertions. This is a functional test, not a production disk benchmark.
 
 Build with docker build -t tomato . and deploy one container with a writable persistent volume mounted at /data (uid 1000), PORT from host, and the three environment variables above. Keep JWT_SECRET stable. Enable HTTPS and disable proxy buffering for SSE. Use the published test secret and actor endpoint only on an isolated evaluation deployment. For real traffic disable eval, rotate secrets and integrate trusted pricing and identity provisioning. SQLite serializes writes and SSE polls per connection. Benchmark on target hardware before scaling. Multiple replicas require a shared transactional store and event distribution.
+
+## Browser demo
+
+Run `npm run demo` and open http://localhost:3100. This starts an evaluation server with a separate demo.db and the test webhook secret. Keep it on a trusted development machine. The browser stores demo tokens locally. Reset the session after a server restart if the signing key changed.
+
+Use the primary button for each role in sequence. The map is schematic. Simulated rider coordinates advance over a minute after pickup. Status and ETA come from the tracking stream. Run one demo at a time on a fresh database because dispatch considers every online rider. Multiple sessions can receive each other's offers. The payment helper is restricted to evaluation mode and signs a mock payment for the customer's own order.

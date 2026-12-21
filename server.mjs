@@ -1,3 +1,4 @@
+import { fileURLToPath } from "node:url";
 import { dispatch } from "./dispatch.mjs";
 import { ask } from "./support.mjs";
 import express from "express";
@@ -329,7 +330,10 @@ route("post", rider + "offers/:offerId/accept", "rider", null, (_, u, p) => {
     );
   const now = Date.now();
   check(
-    f && f.expires > now && a.seen > now - OFFLINE_MS && load(a.id) < a.capacity,
+    f &&
+      f.expires > now &&
+      a.seen > now - OFFLINE_MS &&
+      load(a.id) < a.capacity,
     409,
     "Expired or unavailable",
   );
@@ -403,6 +407,31 @@ route("get", "ops/delays", "admin", null, () => ({
     seconds_in_stage: Math.floor((Date.now() - o.updated) / 1000),
   })),
 }));
+app.use(express.static(fileURLToPath(new URL("./public/", import.meta.url))));
+route(
+  "post",
+  "demo/payment",
+  "customer",
+  z.object({ order_id: z.string() }),
+  ({ order_id }, user) => {
+    check(
+      env.ENABLE_EVAL === "true" && webhook,
+      404,
+      "Enable evaluation and configure the webhook secret",
+    );
+    const purchase = read(order_id, user);
+    const event = {
+      id: randomUUID(),
+      type: "payment.succeeded",
+      data: { order_id, amount: purchase.total },
+    };
+    const time = Math.floor(Date.now() / 1000);
+    const signature = createHmac("sha256", webhook)
+      .update(time + "." + JSON.stringify(event))
+      .digest("hex");
+    return { event, signature: "t=" + time + ",v1=" + signature };
+  },
+);
 app.get("/openapi.json", (r, s) => s.json(spec));
 app.use("/docs", swagger.serve, swagger.setup(spec));
 app.use(() => check(false, 404, "Unknown route"));
