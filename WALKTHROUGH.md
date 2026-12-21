@@ -28,7 +28,7 @@ GET /api/riders/{id}/route returns active routes for the authenticated rider. Tw
 
 **What happens during a surge?**
 
-More than 50 due jobs in a worker tick halves the no-rider retry interval from one second to 500 ms. The worker caps each transaction at 100 jobs. This is a queue retry policy. Rider ranking stays nearest-first and there is no dynamic pricing.
+More than 50 due jobs in a worker tick halves the no-rider retry interval from one second to 500 ms. The worker caps each transaction at 100 jobs. Within the due batch, orders that have waited longest since READY get first access to available slots. Distance stays primary. On a tie, the rider with more unreserved slots wins. There is no dynamic pricing.
 
 **How is support grounded?**
 
