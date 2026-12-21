@@ -40,13 +40,13 @@ On 21 December 2026 a loopback run delivered 300 orders with 100 riders in 8.157
 
 ## Deployment verification
 
-Use a dedicated evaluation service with one Node 24 container, persistent storage writable by uid 1000 at /data, health check /health and proxy buffering off. Configure JWT_SECRET privately, ENABLE_EVAL=true and WEBHOOK_SECRET=whsec_aiopen_r2_test. Never use real payments or customer information on this instance.
+Use a dedicated evaluation service with one Node 24 container, persistent storage writable by uid 1000 at /data, health check /health and proxy buffering off. Configure JWT_SECRET privately, ENABLE_EVAL=true and WEBHOOK_SECRET set to the challenge test value. Never use real payments or customer information on this instance.
 
 Check /health, /docs/ and the demo over HTTPS. On an idle test service with no other active riders, run the following from PowerShell. It creates 300 real test records on the selected evaluation service.
 
 ```powershell
 $env:LOAD_URL="https://YOUR-EVALUATION-HOST"
-$env:WEBHOOK_SECRET="whsec_aiopen_r2_test"
+$env:WEBHOOK_SECRET="<test value from challenge brief>"
 node simulate.mjs 300
 Remove-Item Env:LOAD_URL
 ```

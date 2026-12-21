@@ -1,0 +1,24 @@
+name: Evaluation availability
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "17 4 * * *"
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - name: Verify public endpoints through January 31 IST
+        run: |
+          if [ "$(TZ=Asia/Kolkata date +%Y%m%d)" -gt 20270131 ]; then exit 0; fi
+          set -eo pipefail
+          base=https://tomato-dispatch.onrender.com
+          get() {
+            curl --fail --silent --show-error --max-time 100 --retry 2 "$base$1"
+          }
+          get /health | jq -e '.ok == true'
+          get /docs/ > /dev/null
+          get /openapi.json | jq -e '.paths | has("/api/orders") and has("/api/payments/webhook") and has("/api/eval/actors")'
+

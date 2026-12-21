@@ -11,12 +11,33 @@ See the [walkthrough, batching rules and benchmark](WALKTHROUGH.md). Run npm run
 ```powershell
 npm ci
 $env:ENABLE_EVAL="true"
-$env:WEBHOOK_SECRET="whsec_aiopen_r2_test"
+$env:WEBHOOK_SECRET=node -p "require('crypto').randomBytes(48).toString('hex')"
 $env:JWT_SECRET=node -p "require('crypto').randomBytes(48).toString('hex')"
 npm start
 ```
 
 Visit http://localhost:3000/docs or /openapi.json. Without JWT_SECRET a random signing key lasts one process. Missing WEBHOOK_SECRET disables payment acceptance.
+
+For local file configuration copy [.env.example](.env.example) to .env, fill the two secrets with independent random values and run `node --env-file=.env server.mjs`. For external evaluation set WEBHOOK_SECRET on the host to the exact test value in the challenge brief. The demo generates a local key if unset.
+
+## Test logins
+
+The [live demo](https://tomato-dispatch.onrender.com/) creates temporary accounts automatically. No password or existing browser session is required. In Swagger call the actor endpoint below, select **Authorize** and paste only the token from customers[0], restaurants[0] or riders[0]. Switch tokens for each role. Admin access requires the server signing key and is excluded from public test accounts.
+
+## Implementation status
+
+| Feature | Status and boundary |
+|---|---|
+| Roles, order transitions, payment | Implemented with JWT and signed mock events. No real payment processing. |
+| Dispatch and location | Worker, R-tree lookup, timeouts, capacity checks and surge priority implemented. |
+| Tracking and UI | SSE snapshots, estimated travel time and simulated GPS on an illustrated route. |
+| Support and operations | Local classifier calls getOrder and classify. Support has an IP rate limit. |
+| Batching | Rider route endpoint combines compatible accepted orders. |
+| Deployment | Single free Render instance. Storage is temporary and cold starts are possible. |
+
+## AI usage log
+
+OpenAI Codex assisted with implementation, tests, deployment and documentation. See the [detailed AI usage log](AI_USAGE.md), [architecture diagram and data model](ARCHITECTURE.md) and [walkthrough](WALKTHROUGH.md).
 
 ## Evaluation flow
 
@@ -62,4 +83,4 @@ Use the primary button for each role in sequence. The map is schematic. Simulate
 ## Temporary evaluation hosting
 
 [Deploy the Render blueprint](https://dashboard.render.com/blueprint/new?repo=https://github.com/Mukul-prime/tomato-dispatch). This free configuration uses temporary local storage and can lose orders on restart or redeploy. Use a persistent volume for a durable deployment. Keep the evaluation service isolated from production. Verify /health and /docs/ before running the [external load test](WALKTHROUGH.md).
-
+The [availability workflow](.github/workflows/availability.yml) checks health, Swagger and key API paths daily through 31 January 2027 IST. Review failures in GitHub Actions. The check cannot guarantee continuous uptime.
