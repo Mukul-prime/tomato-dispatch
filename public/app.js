@@ -1,3 +1,4 @@
+import { trackOrder } from "./tracking.mjs";
 const $ = (id) => document.getElementById(id);
 const pickup = { lat: 28.631, lng: 77.216 };
 const drop = { lat: 28.6129, lng: 77.2295 };
@@ -86,6 +87,7 @@ function display(order = session.order) {
   if (done) {
     clearInterval(timer);
     stream?.abort();
+    $("connection").textContent = "";
   }
   save();
 }
@@ -121,25 +123,18 @@ async function watch() {
       tick().catch(report);
   }, 1000);
   try {
-    const response = await fetch("/api/orders/" + order.id + "/track", {
-      headers: { Authorization: "Bearer " + customer.token },
+    await trackOrder(
+      "/api/orders/" + order.id + "/track",
+      customer.token,
       signal,
-    });
-    if (!response.ok)
-      throw Error("Session unavailable. Reset the demo to reconnect.");
-    let buffer = "";
-    for await (const chunk of response.body.pipeThrough(
-      new TextDecoderStream(),
-    )) {
-      buffer += chunk;
-      const events = buffer.split("\n\n");
-      buffer = events.pop();
-      for (const event of events)
-        if (event.startsWith("data: ")) {
-          const next = JSON.parse(event.slice(6));
-          if (!busy && next.updated >= session.order.updated) display(next);
-        }
-    }
+      (next) => {
+        if (!busy && next.updated >= session.order.updated) display(next);
+      },
+      (message) => {
+        $("connection").textContent = message;
+      },
+    );
+    if (!signal.aborted) clearInterval(timer);
   } catch (err) {
     if (!signal.aborted) report(err);
   }
