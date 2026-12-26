@@ -439,6 +439,7 @@ route(
     return { event, signature: "t=" + time + ",v1=" + signature };
   },
 );
+// Render probes this route, so check SQLite without reading or changing order data.
 app.get("/health", (_, res) => res.json({ ok: !!one("select 1") }));
 app.get("/openapi.json", (r, s) => s.json(spec));
 app.use("/docs", swagger.serve, swagger.setup(spec));
