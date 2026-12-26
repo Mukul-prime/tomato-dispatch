@@ -16,3 +16,7 @@ The latest successful public burst against server revision 798dd2e completed 300
 
 Automated checks do not establish that a contributor has personally reviewed every line. The submitter must independently review the code, competition rules and declaration.
 
+
+## 22–26 December 2026
+
+Codex added payment signature and replay tests on 22 December, order authorization and concurrent creation tests on 23 December, and browser tracking reconnection with regression tests on 24 December. On 26 December it checked expiry handling and added tests for nearby drop boundaries and competing offers for the last capacity slot. These changes use the same local support classifier described above.

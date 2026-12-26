@@ -95,3 +95,80 @@ test("expired rider cannot claim the replacement offer", async () => {
   assert.equal((await claim(old, "expired")).status, 409);
   assert.equal((await claim(next, offers[0].offer_id)).status, 200);
 });
+
+test("batching respects the 1.5 km boundary, pickup and delivery stage", () => {
+  run(
+    "INSERT INTO actors(id, role, lat, lng) VALUES (800, 'restaurant', 0, 0), (801, 'restaurant', 0, 0), (802, 'rider', 0, 0)",
+  );
+  run(
+    "INSERT INTO orders(id, restaurant_id, rider_id, status, lat, lng) VALUES ('a',800,802,'READY',0,0), ('b',800,802,'READY',0,0)",
+  );
+  const routes = () => riderRoute(actor(802)).routes;
+  for (const [meters, count] of [
+    [1499, 1],
+    [1501, 2],
+  ]) {
+    run(
+      "UPDATE orders SET lat=? WHERE id='b'",
+      (meters * 180) / (6371000 * Math.PI),
+    );
+    assert.equal(routes().length, count);
+  }
+  run("UPDATE orders SET lat=0, restaurant_id=801 WHERE id='b'");
+  assert.equal(routes().length, 2);
+  run("UPDATE orders SET restaurant_id=800, status='PICKED_UP' WHERE id='b'");
+  assert.equal(routes().length, 2);
+  run("UPDATE orders SET status='PICKED_UP' WHERE id='a'");
+  assert.deepEqual(
+    routes()[0].stops.map((stop) => stop.type),
+    ["drop", "drop"],
+  );
+});
+
+test("acceptance rechecks the last slot when two different offers race", async () => {
+  const base = "http://127.0.0.1:" + server.address().port + "/api/";
+  const response = await fetch(base + "eval/actors", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      riders: 1,
+      restaurants: 1,
+      customers: 0,
+      rider_capacity: 1,
+      near: { lat: 19, lng: 72 },
+    }),
+  });
+  const {
+    riders: [driver],
+    restaurants: [kitchen],
+  } = await response.json();
+  // Simulate overlapping reservations so the accept handler must guard capacity itself.
+  const ids = ["slot-a", "slot-b"];
+  for (const id of ids) {
+    run(
+      "INSERT INTO orders(id, restaurant_id, status, paid, lat, lng) VALUES (?,?,'READY',1,19,72)",
+      id,
+      kitchen.id,
+    );
+    run(
+      "INSERT INTO offers VALUES(?,?,?,?)",
+      id,
+      id,
+      driver.id,
+      Date.now() + 30000,
+    );
+  }
+  const results = await Promise.all(
+    ids.map((id) =>
+      fetch(base + "riders/" + driver.id + "/offers/" + id + "/accept", {
+        method: "POST",
+        headers: { Authorization: "Bearer " + driver.token },
+      }),
+    ),
+  );
+  assert.deepEqual(results.map((r) => r.status).sort(), [200, 409]);
+  assert.equal(
+    riderRoute(driver).routes.flatMap((route) => route.order_ids).length,
+    1,
+  );
+});
