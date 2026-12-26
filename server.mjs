@@ -1,3 +1,4 @@
+// Expose the order workflow over HTTP and serve the browser demo from the same origin.
 import { fileURLToPath } from "node:url";
 import { dispatch } from "./dispatch.mjs";
 import { riderRoute } from "./routing.mjs";

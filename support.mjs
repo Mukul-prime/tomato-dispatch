@@ -1,3 +1,4 @@
+// Use the tools supplied by the caller to keep answers within the current user scope.
 // Nearest-example intent classification using cosine similarity over word sets.
 const words = (s) => new Set(s.toLowerCase().match(/[a-z]+/g) || []);
 const examples = {

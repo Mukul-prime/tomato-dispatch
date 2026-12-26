@@ -1,3 +1,4 @@
+# Check the published API contract without creating orders on the live demo.
 name: Evaluation availability
 on:
   workflow_dispatch:

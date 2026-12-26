@@ -1,3 +1,4 @@
+/* Include padding and borders in the declared dimensions of demo controls. */
 * {
   box-sizing: border-box;
 }

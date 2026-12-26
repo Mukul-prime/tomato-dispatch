@@ -1,3 +1,4 @@
+// Verify that invalid events leave payment state unchanged and retries pay only once.
 import assert from "node:assert/strict";
 import { createHmac, randomUUID } from "node:crypto";
 import test from "node:test";

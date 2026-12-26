@@ -1,4 +1,5 @@
 # Tomato walkthrough
+<!-- Review the demo steps when changing authentication or the order lifecycle. -->
 
 ## Five-minute demo
 

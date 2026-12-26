@@ -1,3 +1,4 @@
+// Check rider selection after a timeout and order priority during a surge.
 import test from "node:test";
 import assert from "node:assert/strict";
 

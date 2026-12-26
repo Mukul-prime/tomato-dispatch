@@ -1,3 +1,4 @@
+# Build the deployment image only after the API tests and delivery simulation pass.
 name: API tests
 on: [push, pull_request]
 permissions:

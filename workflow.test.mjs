@@ -1,3 +1,4 @@
+// Check how routing, support and offer acceptance behave at workflow boundaries.
 import test from "node:test";
 import assert from "node:assert/strict";
 import { delayMetrics, ask } from "./support.mjs";

@@ -1,3 +1,4 @@
+// Use a temporary database and an available port to isolate each benchmark run.
 import { spawn } from "node:child_process";
 import { randomUUID } from "node:crypto";
 import { once } from "node:events";

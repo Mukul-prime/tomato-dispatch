@@ -1,4 +1,5 @@
 # Tomato delivery API
+<!-- Keep the live demo links in sync with the endpoints in the availability workflow. -->
 
 [Live demo](https://tomato-dispatch.onrender.com/) · [Swagger](https://tomato-dispatch.onrender.com/docs/) · [Health](https://tomato-dispatch.onrender.com/health)
 

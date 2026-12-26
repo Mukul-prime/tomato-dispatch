@@ -1,3 +1,4 @@
+// Connect the demo controls to the API and display updates for the selected order.
 import { trackOrder } from "./tracking.mjs";
 const $ = (id) => document.getElementById(id);
 const pickup = { lat: 28.631, lng: 77.216 };

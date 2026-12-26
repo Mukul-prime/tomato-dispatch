@@ -1,3 +1,4 @@
+// Reconnect interrupted order streams while allowing the caller to cancel a pending retry.
 function pause(ms, signal) {
   return new Promise((resolve) => {
     const timer = setTimeout(finish, ms);

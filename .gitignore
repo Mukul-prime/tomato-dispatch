@@ -1,3 +1,4 @@
+# The database pattern also covers SQLite journal, WAL and shared memory files.
 node_modules/
 *.log
 *.db*

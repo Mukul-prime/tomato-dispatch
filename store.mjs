@@ -1,3 +1,4 @@
+// Share one SQLite connection across the modules that read and update order state.
 import { DatabaseSync } from "node:sqlite";
 
 export const OFFLINE_MS = 60_000;

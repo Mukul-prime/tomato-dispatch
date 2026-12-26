@@ -1,3 +1,4 @@
+// Match ready orders to available riders and replace offers that time out.
 import { randomUUID } from "node:crypto";
 import { actor, all, km, run, OFFLINE_MS } from "./store.mjs";
 

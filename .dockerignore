@@ -1,3 +1,4 @@
+# Keep local credentials, SQLite files and installed dependencies out of the build context.
 .git
 node_modules
 *.db*

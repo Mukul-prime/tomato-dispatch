@@ -1,3 +1,4 @@
+// Cover duplicate submissions, participant access and the cutoff for cancellation.
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import test from "node:test";

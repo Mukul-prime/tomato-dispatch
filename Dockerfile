@@ -1,5 +1,6 @@
 FROM node:24-slim
 WORKDIR /app
+# Keep dependency installation cached when only application files change.
 COPY package*.json ./
 RUN npm ci --omit=dev
 COPY *.mjs ./

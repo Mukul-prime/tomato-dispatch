@@ -1,3 +1,4 @@
+// Group nearby deliveries and choose the closest drop first for the rider.
 import { actor, all, km } from "./store.mjs";
 
 // A pair shares a pickup. Compare both drop sequences from that stop.

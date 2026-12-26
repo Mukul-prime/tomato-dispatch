@@ -1,4 +1,5 @@
 # Tomato dispatch architecture
+<!-- Update this overview when changes move responsibilities between modules. -->
 
 A single Node.js process serves the demo, HTTP API and tracking stream. The dispatch loop runs every 150 ms independently of the request that marks food ready.
 

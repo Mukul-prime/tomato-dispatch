@@ -1,3 +1,4 @@
+// Set demo defaults before importing the server because startup reads the environment.
 import { randomUUID } from "node:crypto";
 process.env.ENABLE_EVAL = "true";
 process.env.WEBHOOK_SECRET ||= randomUUID();

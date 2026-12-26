@@ -1,3 +1,4 @@
+// Exercise the delivery lifecycle with competing attempts to accept the same offer.
 import assert from "node:assert/strict";
 import { createHmac } from "node:crypto";
 import { setTimeout as wait } from "node:timers/promises";

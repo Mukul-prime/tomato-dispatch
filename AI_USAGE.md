@@ -1,4 +1,5 @@
 # AI usage log
+<!-- Record how AI suggestions were checked alongside the changes they informed. -->
 
 ## 21 December 2026
 
